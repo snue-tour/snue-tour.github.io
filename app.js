@@ -414,7 +414,7 @@ const LV=[],gvQ=[];let gvM='',gvOk=0,gvBack=0,gvBad=0,gvTry=0,gvRest=0;function 
  // 화질을 낮췄는데 빨라지지 않았으면 원인이 화질이 아니다. 원래대로 돌리고 1분 동안 건드리지 않는다
  if(gvTry){const t=gvTry;gvTry=0;if(m>t*.9&&LV.length){[px,hq]=LV.pop();$('hq').checked=hq;r.setPixelRatio(px);fit();gvRest=performance.now()+60000;gvBad=0;return}}
  if(performance.now()<gvRest)return;
- if(m>21.5){gvOk=0;if(++gvBad<2)return;gvBad=0;const was=[px,hq];if(px>1.26)px=Math.max(1.25,px*.86);else if(hq&&!hqPick&&m>25){hq=false;$('hq').checked=false}else if(px>.8&&m>(px>1?28:48))px=Math.max(.8,px*.86);else return;LV.push(was);gvTry=m;r.setPixelRatio(px);fit()}
+ if(m>21.5){gvOk=0;if(++gvBad<2)return;gvBad=0;const was=[px,hq];if(px>1.26)px=Math.max(1.25,px*.86);else if(hq&&!hqPick&&m>25){hq=false;$('hq').checked=false}else if(px>.86&&m>25)px=Math.max(.86,px*.86);else if(px>.75&&m>48)px=.75;else return;LV.push(was);gvTry=m;r.setPixelRatio(px);fit()}
  else{gvBad=0;if(m<18&&LV.length&&gvBack<2&&++gvOk>7){gvOk=0;gvBack++;[px,hq]=LV.pop();$('hq').checked=hq;r.setPixelRatio(px);fit()}}}
 let last=0,slow=0,n=0,shN=0;const loop=now=>{if(!stopLoop)requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000||.016);const raw=now-last;last=now;govern(raw);update(dt,now);r.shadowMap.autoUpdate=false;shN^=1;r.shadowMap.needsUpdate=!!shN||mode==='photo';draw()};
 let stopLoop=/headless/i.test(navigator.userAgent);
