@@ -1,6 +1,8 @@
 // 3D 장면: 텍스처, 건물, 길, 나무, 사람, 하늘. THREE(r160 UMD)와 CAMPUS가 먼저 있어야 한다.
 const World=(()=>{
 const T=THREE,C=CAMPUS;
+// 빛 계산 줄이기: 꺼진 조명과 햇빛을 등진 면은 어차피 0이므로 계산을 건너뛴다(그림은 같다)
+{const k='lights_fragment_begin',c=T.ShaderChunk,o=c[k];if(!o.includes('/*skip*/')){const re='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',i=o.indexOf('#if ( NUM_DIR_LIGHTS > 0 )');let a=o.slice(0,i),b=o.slice(i);a=a.split(re).join('if(directLight.visible){'+re+'}');b=b.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\([^;]*\)) : 1\.0;/,'if(receiveShadow&&dot(geometryNormal,directLight.direction)>0.){directLight.color*=$1;}').replace(re,'if(dot(geometryNormal,directLight.direction)>0.){'+re+'}');c[k]='/*skip*/'+a+b}}
 let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)];
 const PHONE=Math.min(innerWidth,innerHeight)<600||/Mobi|Android/i.test(navigator.userAgent);
@@ -66,7 +68,7 @@ const gmat={};const G=(k,size,o={})=>gmat[k+size+(o.color||'')]||(gmat[k+size+(o
  // 큰 무늬 얼룩으로 반복감을 줄인다
  if(k==='grass'){m.userData.c=m.color.clone();grassM.push(m)}
  m.onBeforeCompile=s=>{s.uniforms.uSn=U.snow;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW;uniform float uSn;float h2(vec2 p){p=mod(p,289.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=.84+.2*n2(vW*.045)+.13*n2(vW*.21);\n{float q=uSn*'+(SNOWK[k]||.4).toFixed(2)+';float sm=smoothstep(.16,.6,q*(.5+.8*(n2(vW*.33)*.6+n2(vW*1.7)*.4)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.95),sm);}')};m.customProgramCacheKey=()=>'g'+k;return m})());
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW;uniform float uSn;float h2(vec2 p){p=mod(p,289.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=.84+.2*n2(vW*.045)+.13*n2(vW*.21);\nif(uSn>0.){float q=uSn*'+(SNOWK[k]||.4).toFixed(2)+';float sm=smoothstep(.16,.6,q*(.5+.8*(n2(vW*.33)*.6+n2(vW*1.7)*.4)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.95),sm);}')};m.customProgramCacheKey=()=>'g'+k;return m})());
 
 /* 외벽: 4칸 × 2층을 한 장에 그린다 */
 const FS={
@@ -813,7 +815,7 @@ if(v.y>.015){vec2 p=v.xz/(v.y+.16)*1.15+t*.004;float f=smoothstep(.5,.78,fb(p))*
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`}));sky.frustumCulled=false;sky.renderOrder=-5;scene.add(sky);
+}`}));sky.frustumCulled=false;sky.renderOrder=5;scene.add(sky);
 const sun=new T.DirectionalLight(0xffffff,3),hemi=new T.HemisphereLight(0xffffff,0x888877,1);scene.add(sun,sun.target,hemi);sun.castShadow=true;sun.shadow.mapSize.set(PHONE?1280:3072,PHONE?1280:3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;sun.shadow.radius=2.2;
 scene.fog=new T.Fog(0xffffff,140,1100);
 // 시각: [방위(동=0,북=90), 고도, 하늘 위, 지평선, 햇빛색, 세기, 하늘빛 세기, 노출, 밤, 안개 시작]
@@ -859,5 +861,7 @@ const cull=cam=>{cam.updateMatrixWorld();fr.setFromProjectionMatrix(fm.multiplyM
 scene.onBeforeRender=(r,s,cam)=>cull(cam);
 // 잔디처럼 한 장으로 넓게 깔린 것은 120m 칸으로 나누어 보이는 칸만 그린다
 for(const m of[...scene.children]){const g=m.geometry;if(!m.isMesh||m.isInstancedMesh||!g||!g.attributes.position||Object.keys(g.attributes).some(k=>g.attributes[k].isInterleavedBufferAttribute))continue;const N=g.index?g.index.count:g.attributes.position.count;if(N<150000)continue;m.updateMatrixWorld();const p=g.attributes.position,at=i=>g.index?g.index.getX(i):i,B=new Map,v=new T.Vector3;for(let i=0;i<N;i+=3){const a=at(i);v.fromBufferAttribute(p,a).applyMatrix4(m.matrixWorld);const k=Math.floor(v.x/120)+'_'+Math.floor(v.z/120);(B.get(k)||B.set(k,[]).get(k)).push(a,at(i+1),at(i+2))}for(const L of B.values()){const o=new T.BufferGeometry,mp=new Map,ix=[],src=[];for(const a of L){let q=mp.get(a);if(q===undefined){q=src.length;mp.set(a,q);src.push(a)}ix.push(q)}for(const k in g.attributes){const A=g.attributes[k],z=A.itemSize,r=new A.array.constructor(src.length*z);src.forEach((a,i)=>{for(let e=0;e<z;e++)r[i*z+e]=A.array[a*z+e]});o.setAttribute(k,new T.BufferAttribute(r,z,A.normalized))}o.setIndex(ix);const q=new T.Mesh(o,m.material);q.matrixAutoUpdate=false;q.matrix.copy(m.matrix);q.castShadow=m.castShadow;q.receiveShadow=m.receiveShadow;q.renderOrder=m.renderOrder;q.customDepthMaterial=m.customDepthMaterial;scene.add(q)}scene.remove(m);g.dispose()}
+// 그리는 순서: 앞을 가리는 것(사람, 건물)부터, 땅은 위에 깔린 것부터, 하늘은 맨 나중. 가려질 점을 미리 칠하지 않는다
+{const gm=new Set(Object.values(gmat)),b=new T.Box3;for(const q of PT)q.hi.renderOrder=q.lo.renderOrder=-2;for(const q of twins){q.t.renderOrder=q.m.renderOrder||.1;if(q.lo)q.lo.renderOrder=q.t.renderOrder}for(const m of scene.children)if(m.isMesh&&!m.isInstancedMesh&&!m.renderOrder&&!m.material.transparent&&m.material.depthWrite){if(gm.has(m.material)||!m.castShadow){b.setFromObject(m);m.renderOrder=.9-Math.min(.6,Math.max(0,(b.min.y+b.max.y)/2)*.1)}else m.renderOrder=-1}}
 return{KIND,treeTex,gates,twins,PT,fuse,drawPerson,IM,scan,sunLight:sun,fill,drawHall,setAvatar,siteG,hallG,h:hF,walk:walkH,onStair,dbg:World_dbg,stride,setSeason,drawGarden,plotXZ,plotUV,inPlot,flurry,get season(){return season},scene,U,people,setTime,env,shadow,sky,stepPeople,cars,flags,clear,blocked,inside,polyD,trackD,trunks,solids,PHONE,exposure:1,get hour(){return hour}}
 })();
