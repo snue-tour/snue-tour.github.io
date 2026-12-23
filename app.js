@@ -11,7 +11,7 @@ let r;try{r=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'
 $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();goHome();document.querySelectorAll('#intro .go button').forEach(b=>b.disabled=true);stopMsg('화면을 그리던 메모리가 부족해 멈췄어요.')});
 // 화면 전체가 확대되거나 끌려 내려가지 않게 한다
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='A'&&e.target.tagName!=='IMG'&&e.target.tagName!=='TEXTAREA')e.preventDefault()});
-let px=Math.min(devicePixelRatio||1,W.PHONE?1.6:1.75);r.setPixelRatio(px);r.shadowMap.enabled=true;r.shadowMap.autoUpdate=!W.PHONE;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
+let px=Math.min(devicePixelRatio||1,W.PHONE?1.6:1.75);r.setPixelRatio(px);r.shadowMap.enabled=true;r.shadowMap.autoUpdate=!W.PHONE;r.shadowMap.type=T.PCFSoftShadowMap;W.shadowCache(r);r.toneMapping=T.ACESFilmicToneMapping;
 const cam=new T.PerspectiveCamera(55,1,.4,3400);
 // 고화질: 컴퓨터는 켜고 시작하고, 버거우면 스스로 끈다. 직접 고르면 그대로 따른다
 let hq=!W.PHONE&&r.capabilities.isWebGL2,hqPick=false,post=null;try{const v=localStorage.getItem('sahyang-hq-v1');if(v){hq=v==='1'&&r.capabilities.isWebGL2;hqPick=true}}catch{}
