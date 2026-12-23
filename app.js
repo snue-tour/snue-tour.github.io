@@ -410,8 +410,11 @@ function update(dt,now){if(!!ent!==entUI){entUI=!!ent;$('hud').classList.toggle(
  if(tick%6===0&&(mode==='walk'||mode==='air')){drawMap($('mini'));$('hh').textContent=day&&kind==='road'&&stop>=0?TR[stop].y:clockTxt(hour);$('where').textContent=leg?$('gText').textContent+' 가는 길':mode==='air'?'하늘에서 보는 중':day&&look?TR[stop].place:nearest()}
  $('hud').classList.toggle('has',!$('card').hidden);doTut(dt,now);doPeople(now);doSpots(now);doTags();doGreet();tick++}
 // 화질 지킴이: 잠깐 멈칫한 것은 넘기고, 90장면의 가운데 값이 계속 느릴 때만 한 단계 내린다. 다시 빨라지면 한 번은 되돌린다
-const LV=[],gvQ=[];let gvM='',gvOk=0,gvBack=0,gvBad=0;function govern(raw){if(raw>200||mode!==gvM||document.hidden||ent){gvM=mode;gvQ.length=0;return}gvQ.push(raw);if(gvQ.length<90)return;const a=gvQ.slice().sort((x,y)=>x-y),m=a[45];gvQ.length=0;slow=m;
- if(m>21.5){gvOk=0;if(++gvBad<2)return;gvBad=0;const was=[px,hq];if(px>1.26)px=Math.max(1.25,px*.86);else if(hq&&!hqPick&&m>25){hq=false;$('hq').checked=false}else if(px>.8&&m>28)px=Math.max(.8,px*.86);else return;LV.push(was);r.setPixelRatio(px);fit()}
+const LV=[],gvQ=[];let gvM='',gvOk=0,gvBack=0,gvBad=0,gvTry=0,gvRest=0;function govern(raw){if(raw>200||mode!==gvM||document.hidden||ent){gvM=mode;gvQ.length=0;return}gvQ.push(raw);if(gvQ.length<90)return;const a=gvQ.slice().sort((x,y)=>x-y),m=a[45];gvQ.length=0;slow=m;
+ // 화질을 낮췄는데 빨라지지 않았으면 원인이 화질이 아니다. 원래대로 돌리고 1분 동안 건드리지 않는다
+ if(gvTry){const t=gvTry;gvTry=0;if(m>t*.9&&LV.length){[px,hq]=LV.pop();$('hq').checked=hq;r.setPixelRatio(px);fit();gvRest=performance.now()+60000;gvBad=0;return}}
+ if(performance.now()<gvRest)return;
+ if(m>21.5){gvOk=0;if(++gvBad<2)return;gvBad=0;const was=[px,hq];if(px>1.26)px=Math.max(1.25,px*.86);else if(hq&&!hqPick&&m>25){hq=false;$('hq').checked=false}else if(px>.8&&m>28)px=Math.max(.8,px*.86);else return;LV.push(was);gvTry=m;r.setPixelRatio(px);fit()}
  else{gvBad=0;if(m<18&&LV.length&&gvBack<2&&++gvOk>7){gvOk=0;gvBack++;[px,hq]=LV.pop();$('hq').checked=hq;r.setPixelRatio(px);fit()}}}
 let last=0,slow=0,n=0,shN=0;const loop=now=>{if(!stopLoop)requestAnimationFrame(loop);const dt=Math.min(.06,(now-last)/1000||.016);const raw=now-last;last=now;govern(raw);update(dt,now);r.shadowMap.autoUpdate=false;shN^=1;r.shadowMap.needsUpdate=!!shN||mode==='photo';draw()};
 let stopLoop=/headless/i.test(navigator.userAgent);
