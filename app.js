@@ -19,8 +19,8 @@ const draw=()=>{if(mode==='room'&&RM){r.toneMappingExposure=RM.exp;RM.setHdr&&RM
 const fit=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?66:innerHeight<480?48:55;cam.updateProjectionMatrix()};addEventListener('resize',fit);fit();
 
 // 함께 걸을 사람
-const WHO=[['하율이','남학생'],['하윤이','여학생']];let who=0;try{who=localStorage.getItem('sahyang-who-v1')==='1'?1:0}catch{}
-const named=t=>who?t.replaceAll('하율이','하윤이'):t;
+const WHO=[['다정이','남학생'],['다감이','여학생']];let who=0;try{who=localStorage.getItem('sahyang-who-v1')==='1'?1:0}catch{}
+const named=t=>who?t.replaceAll('다정이','다감이'):t;
 const CUT=['긴팔','반팔','과잠'],DYE={top:['#3b4a78','#a98fd0','#f3efe6','#d8604f','#f0b93c','#5b9c6b','#6fa9d6','#f0a9b8','#2f3338'],bot:['#38466a','#2b2d31','#8a8376','#c9bfa9','#6d8fb3','#6b4f3f'],bag:['','#f1ead9','#d9797a','#2c3442','#6a9a78','#e6a93c'],hair:['#2a1d19','#54382a','#8a5a34','#1b1718']},DN={top:['남색','보라','흰색','빨강','노랑','초록','하늘','분홍','검정'],bot:['청바지','검정','회색','베이지','연청','갈색'],bag:['없음','크림','분홍','남색','초록','노랑'],hair:['흑갈색','갈색','밝은 갈색','검정']};
 const wear=[{cut:2,top:'#3b4a78',bot:'#8a8376',bag:'#f1ead9',hair:'#2a1d19'},{cut:0,top:'#f0b93c',bot:'#38466a',bag:'#d9797a',hair:'#54382a'}];
 try{const v=JSON.parse(localStorage.getItem('sahyang-wear-v1')||'null');if(Array.isArray(v))v.slice(0,2).forEach((q,i)=>{if(q&&[0,1,2].includes(q.cut))wear[i].cut=q.cut;for(const k in DYE)if(q&&DYE[k].includes(q[k]))wear[i][k]=q[k]})}catch{}
